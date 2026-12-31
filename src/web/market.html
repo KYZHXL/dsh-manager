@@ -141,9 +141,14 @@
 
     function render() {
       $('count').textContent = `${market.length} plugins`
-      const needle = filter.toLowerCase()
-      const rows = market.filter(p =>
-        !needle || p.title.toLowerCase().includes(needle) || p.source.toLowerCase().includes(needle))
+      const needle = filter.trim().toLowerCase().replace(/\s+/g, ' ')
+      // A spaced query can match package separators. Keep literal lookups and catalog order.
+      const matches = text => {
+        const value = text.toLowerCase()
+        return value.includes(needle) ||
+          (needle.includes(' ') && value.replace(/[-_\s]+/g, ' ').includes(needle))
+      }
+      const rows = market.filter(p => !needle || matches(p.title) || matches(p.source))
       const box = $('market')
       if (rows.length === 0) {
         box.innerHTML = '<div class="empty">没有匹配的插件</div>'
